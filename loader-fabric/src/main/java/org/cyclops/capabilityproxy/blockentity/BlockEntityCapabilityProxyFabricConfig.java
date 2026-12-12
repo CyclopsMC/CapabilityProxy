@@ -16,7 +16,7 @@ import org.cyclops.cyclopscore.config.extendedconfig.BlockEntityConfigCommon;
  */
 public class BlockEntityCapabilityProxyFabricConfig extends BlockEntityConfigCommon<BlockEntityCapabilityProxyFabric, CapabilityProxyFabric> {
 
-    @ConfigurablePropertyCommon(category = "machine", comment = "If the item storage capability should be exposed for player inventories.", configLocation = ModConfigLocation.COMMON)
+    @ConfigurablePropertyCommon(category = "machine", comment = "If the item storage capability should be exposed for player inventories.", configLocation = ModConfigLocation.LOCAL)
     public static boolean registerPlayerItemStorage = true;
 
     public static BlockApiRegistrar blockApiRegistrar;

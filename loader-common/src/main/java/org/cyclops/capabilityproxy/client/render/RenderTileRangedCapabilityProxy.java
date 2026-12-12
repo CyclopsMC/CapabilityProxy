@@ -62,9 +62,13 @@ public class RenderTileRangedCapabilityProxy implements BlockEntityRenderer<Bloc
             float maxY = y + target.getY();
             float maxZ = z + target.getZ();
 
-            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.SECONDARY_BLOCK_OUTLINE, (pose, vertexConsumer) -> {
-                vertexConsumer.addVertex(pose, minX, minY, minZ).setLineWidth(2).setColor(r, g, b, a).setNormal(0.0F, 0.0F, 0.0F);
-                vertexConsumer.addVertex(pose, maxX, maxY, maxZ).setLineWidth(2).setColor(r, g, b, a).setNormal(0.0F, 0.0F, 0.0F);;
+            // The lines shader expands each segment along its normal, so this must be the line direction
+            float nx = renderState.facing.getStepX();
+            float ny = renderState.facing.getStepY();
+            float nz = renderState.facing.getStepZ();
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.LINES, (pose, vertexConsumer) -> {
+                vertexConsumer.addVertex(pose, minX, minY, minZ).setLineWidth(2).setColor(r, g, b, a).setNormal(pose, nx, ny, nz);
+                vertexConsumer.addVertex(pose, maxX, maxY, maxZ).setLineWidth(2).setColor(r, g, b, a).setNormal(pose, nx, ny, nz);
             });
         }
     }
