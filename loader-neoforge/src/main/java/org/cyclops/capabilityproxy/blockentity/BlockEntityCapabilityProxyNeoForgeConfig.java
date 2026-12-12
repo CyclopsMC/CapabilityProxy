@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class BlockEntityCapabilityProxyNeoForgeConfig extends BlockEntityConfigCommon<BlockEntityCapabilityProxyNeoForge, CapabilityProxyNeoForge> {
 
-    @ConfigurablePropertyCommon(category = "machine", comment = "Names of capabilities that are not marked as proxyable, but must be proxied nonetheless.", requiresMcRestart = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "machine", comment = "Names of capabilities that are not marked as proxyable, but must be proxied nonetheless.", requiresMcRestart = true, configLocation = ModConfigLocation.SYNCED)
     public static List<String> capabilitiesForceProxable = Lists.newArrayList();
 
     public BlockEntityCapabilityProxyNeoForgeConfig() {

@@ -20,7 +20,7 @@ public class ContainerItemCapabilityProxy extends InventoryContainer {
 
     public ContainerItemCapabilityProxy(int id, Inventory playerInventory, Container inventory) {
         super(RegistryEntries.CONTAINER_ITEM_CAPABILITY_PROXY.value(), id, playerInventory, inventory);
-        addSlot(new Slot(inventory, 0, 80, 16));
+        addSlot(new Slot(inventory, 0, 80, 16, Slot.Section.CONTAINER));
         addPlayerInventory(playerInventory, offsetX + 8, offsetY + 46);
     }
 }
