@@ -14,8 +14,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import org.apache.commons.lang3.tuple.Pair;
 import org.cyclops.capabilityproxy.RegistryEntries;
 import org.cyclops.capabilityproxy.block.BlockItemCapabilityProxy;
@@ -56,6 +59,7 @@ public class BlockEntityItemCapabilityProxy extends CyclopsBlockEntity implement
                 invalidateCapsCached();
             }
         };
+        this.inventory.addDirtyMarkListener(this);
         addCapabilityInternal(ForgeCapabilities.ITEM_HANDLER, LazyOptional.of(getInventory()::getItemHandler));
     }
 
@@ -105,6 +109,14 @@ public class BlockEntityItemCapabilityProxy extends CyclopsBlockEntity implement
                         cap = cap.<IFluidHandlerItem>cast()
                                 .lazyMap(fluidHandler -> new FluidHandlerWrapperItem(fluidHandler, this))
                                 .cast();
+                    } else if (finalCapability == ForgeCapabilities.ITEM_HANDLER) {
+                        cap = cap.<IItemHandler>cast()
+                                .lazyMap(itemHandler -> ItemHandlerWrapperItem.of(itemHandler, this))
+                                .cast();
+                    } else if (finalCapability == ForgeCapabilities.ENERGY) {
+                        cap = cap.<IEnergyStorage>cast()
+                                .lazyMap(energyStorage -> new EnergyStorageWrapperItem(energyStorage, this))
+                                .cast();
                     }
                     return cap;
                 });
@@ -152,7 +164,7 @@ public class BlockEntityItemCapabilityProxy extends CyclopsBlockEntity implement
         @Override
         public int fill(FluidStack resource, FluidAction action) {
             int ret = super.fill(resource, action);
-            if (action.execute()) {
+            if (action.execute() && ret > 0) {
                 updateContainerSlot();
             }
             return ret;
@@ -162,7 +174,7 @@ public class BlockEntityItemCapabilityProxy extends CyclopsBlockEntity implement
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
             FluidStack ret = super.drain(maxDrain, action);
-            if (action.execute()) {
+            if (action.execute() && !ret.isEmpty()) {
                 updateContainerSlot();
             }
             return ret;
@@ -172,7 +184,7 @@ public class BlockEntityItemCapabilityProxy extends CyclopsBlockEntity implement
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
             FluidStack ret = super.drain(resource, action);
-            if (action.execute()) {
+            if (action.execute() && !ret.isEmpty()) {
                 updateContainerSlot();
             }
             return ret;
@@ -182,6 +194,137 @@ public class BlockEntityItemCapabilityProxy extends CyclopsBlockEntity implement
         @Override
         public ItemStack getContainer() {
             return this.fluidHandler.getContainer();
+        }
+    }
+
+    /**
+     * Marks the proxy as changed when the contained item's own item handler modifies it.
+     */
+    public static class ItemHandlerWrapperItem implements IItemHandler {
+
+        private final IItemHandler itemHandler;
+        protected final BlockEntityItemCapabilityProxy tile;
+
+        public ItemHandlerWrapperItem(IItemHandler itemHandler, BlockEntityItemCapabilityProxy tile) {
+            this.itemHandler = itemHandler;
+            this.tile = tile;
+        }
+
+        public static IItemHandler of(IItemHandler itemHandler, BlockEntityItemCapabilityProxy tile) {
+            if (itemHandler instanceof IItemHandlerModifiable itemHandlerModifiable) {
+                return new ItemHandlerModifiableWrapperItem(itemHandlerModifiable, tile);
+            }
+            return new ItemHandlerWrapperItem(itemHandler, tile);
+        }
+
+        @Override
+        public int getSlots() {
+            return itemHandler.getSlots();
+        }
+
+        @Nonnull
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return itemHandler.getStackInSlot(slot);
+        }
+
+        @Nonnull
+        @Override
+        public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            int count = stack.getCount();
+            ItemStack ret = itemHandler.insertItem(slot, stack, simulate);
+            if (!simulate && ret.getCount() != count) {
+                tile.setChanged();
+            }
+            return ret;
+        }
+
+        @Nonnull
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            ItemStack ret = itemHandler.extractItem(slot, amount, simulate);
+            if (!simulate && !ret.isEmpty()) {
+                tile.setChanged();
+            }
+            return ret;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return itemHandler.getSlotLimit(slot);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+            return itemHandler.isItemValid(slot, stack);
+        }
+    }
+
+    public static class ItemHandlerModifiableWrapperItem extends ItemHandlerWrapperItem implements IItemHandlerModifiable {
+
+        private final IItemHandlerModifiable itemHandler;
+
+        public ItemHandlerModifiableWrapperItem(IItemHandlerModifiable itemHandler, BlockEntityItemCapabilityProxy tile) {
+            super(itemHandler, tile);
+            this.itemHandler = itemHandler;
+        }
+
+        @Override
+        public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
+            itemHandler.setStackInSlot(slot, stack);
+            tile.setChanged();
+        }
+    }
+
+    /**
+     * Marks the proxy as changed when the contained item's own energy storage modifies it.
+     */
+    public static class EnergyStorageWrapperItem implements IEnergyStorage {
+
+        private final IEnergyStorage energyStorage;
+        private final BlockEntityItemCapabilityProxy tile;
+
+        public EnergyStorageWrapperItem(IEnergyStorage energyStorage, BlockEntityItemCapabilityProxy tile) {
+            this.energyStorage = energyStorage;
+            this.tile = tile;
+        }
+
+        @Override
+        public int receiveEnergy(int maxReceive, boolean simulate) {
+            int ret = energyStorage.receiveEnergy(maxReceive, simulate);
+            if (!simulate && ret > 0) {
+                tile.setChanged();
+            }
+            return ret;
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+            int ret = energyStorage.extractEnergy(maxExtract, simulate);
+            if (!simulate && ret > 0) {
+                tile.setChanged();
+            }
+            return ret;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energyStorage.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energyStorage.getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return energyStorage.canExtract();
+        }
+
+        @Override
+        public boolean canReceive() {
+            return energyStorage.canReceive();
         }
     }
 }
