@@ -46,6 +46,7 @@ public class BlockEntityItemCapabilityProxyCommon extends CyclopsBlockEntityComm
                 BlockEntityItemCapabilityProxyCommon.this.onInventoryChanged();
             }
         };
+        this.inventory.addDirtyMarkListener(this);
     }
 
     protected void onInventoryChanged() {

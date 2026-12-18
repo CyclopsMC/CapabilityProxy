@@ -609,6 +609,20 @@ public class GameTestsCommon {
     }
 
     @GameTest(template = TEMPLATE_EMPTY)
+    public void testBlockProxyItemSwapContentsMarksChanged(GameTestHelper helper) {
+        BlockPos pos = POS.offset(2, 2, 2);
+        helper.setBlock(pos, RegistryEntries.BLOCK_ITEM_CAPABILITY_PROXY.value().defaultBlockState());
+        BlockEntityItemCapabilityProxyCommon blockEntity = helper.getBlockEntity(pos);
+        blockEntity.getInventory().setItem(0, new ItemStack(Items.SHULKER_BOX));
+        helper.getLevel().getChunkAt(helper.absolutePos(pos)).setUnsaved(false);
+
+        blockEntity.getInventory().setItem(0, new ItemStack(Items.BUCKET));
+
+        helper.assertTrue(helper.getLevel().getChunkAt(helper.absolutePos(pos)).isUnsaved(), "swapping the contents did not mark the proxy as changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
     public void testBlockProxyEntityPlacementDirection(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack itemStack = new ItemStack(RegistryEntries.ITEM_ENTITY_CAPABILITY_PROXY.value());
