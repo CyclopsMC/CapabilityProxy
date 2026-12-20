@@ -1,0 +1,5 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.25.2 or higher.
+
+Fixes:
+* Fix item proxy not always saving changes to the stored item (#61)

@@ -11,6 +11,7 @@ import org.cyclops.capabilityproxy.block.BlockItemCapabilityProxyConfig;
 import org.cyclops.capabilityproxy.block.BlockRangedCapabilityProxyConfig;
 import org.cyclops.capabilityproxy.blockentity.*;
 import org.cyclops.capabilityproxy.gametest.GameTestsCommon;
+import org.cyclops.capabilityproxy.gametest.GameTestsItemCapabilityProxyNeoForge;
 import org.cyclops.capabilityproxy.inventory.container.ContainerItemCapabilityProxyConfig;
 import org.cyclops.capabilityproxy.proxy.ClientProxy;
 import org.cyclops.capabilityproxy.proxy.CommonProxy;
@@ -75,7 +76,7 @@ public class CapabilityProxyNeoForge extends ModBaseNeoForge<CapabilityProxyNeoF
 
     @Override
     public Class<?>[] getGameTestClasses() {
-        return new Class[]{ GameTestsCommon.class };
+        return new Class[]{ GameTestsCommon.class, GameTestsItemCapabilityProxyNeoForge.class };
     }
 
     /**
