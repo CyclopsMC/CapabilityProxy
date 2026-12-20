@@ -66,7 +66,7 @@ public class GameTestsItemCapabilityProxyNeoForge {
 
     private static int countApples(BlockEntityItemCapabilityProxyNeoForge blockEntity) {
         return blockEntity.getInventory().getItem(0).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-                .allItemsCopyStream()
+                .itemCopies()
                 .filter(stack -> stack.is(Items.APPLE))
                 .mapToInt(ItemStack::getCount)
                 .sum();
