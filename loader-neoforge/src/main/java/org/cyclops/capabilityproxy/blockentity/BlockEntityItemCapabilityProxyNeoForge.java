@@ -44,7 +44,26 @@ public class BlockEntityItemCapabilityProxyNeoForge extends BlockEntityItemCapab
         if (itemCapability == null) {
             return null;
         }
-        return itemStack.getCapability(itemCapability, itemCapability.contextClass() == ItemAccess.class ? (C2) ItemAccess.forHandlerIndexStrict(inventoryHandler, 0) : null);
+        if (itemCapability.contextClass() == ItemAccess.class) {
+            // All modifications go through the inventory, which marks this proxy as changed.
+            return itemStack.getCapability(itemCapability, (C2) ItemAccess.forHandlerIndexStrict(inventoryHandler, 0));
+        }
+
+        T cap = itemStack.getCapability(itemCapability, null);
+        if (cap != null) {
+            // Capabilities without item access can modify the item without notifying this proxy, so assume they will when they are looked up.
+            markContentsChanged();
+        }
+        return cap;
+    }
+
+    /**
+     * Mark the contained item as changed, so that it is saved.
+     */
+    public void markContentsChanged() {
+        if (level != null && !level.isClientSide()) {
+            level.blockEntityChanged(getBlockPos());
+        }
     }
 
     @Nullable
