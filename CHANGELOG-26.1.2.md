@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-2.2.5"></a>
+## [26.1.2-2.2.5](https://github.com/CyclopsMC/CapabilityProxy/compare/26.1.2-2.2.4...26.1.2-2.2.5) - 2026-12-20 17:06:39
+
+
+### Fixed
+* Fix item proxy not always saving changes to the stored item (#61)
+
 <a name="26.1.2-2.2.4"></a>
-## [26.1.2-2.2.4](https://github.com/CyclopsMC/CapabilityProxy/compare/26.1.2-2.2.3...26.1.2-2.2.4) - 2026-12-13 14:53:05
+## [26.1.2-2.2.4](https://github.com/CyclopsMC/CapabilityProxy/compare/26.1.2-2.2.3...26.1.2-2.2.4) - 2026-12-13 14:53:06 +0100
 
 
 ### Added
